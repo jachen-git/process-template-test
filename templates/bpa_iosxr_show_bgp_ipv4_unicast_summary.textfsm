@@ -1,0 +1,18 @@
+Value Required Neighbor ([0-9A-Fa-f:.]+)
+Value AS (\d+)
+Value StPfxrcd (\d+!?|Active|Idle|\(NoNeg\)|NoNeg)
+
+Start
+  ^\s*Neighbor\s+Spk\s+AS\s+MsgRcvd\s+MsgSent\s+TblVer\s+InQ\s+OutQ\s+Up/Down\s+St/PfxRcd\s*$$ -> Neighbors
+
+Neighbors
+  ^\s*$$
+  ^\s*${Neighbor}\s+\d+\s+${AS}\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\S+\s+${StPfxrcd}\s*$$ -> Record
+  ^\s*${Neighbor}\s*$$ -> Wrapped
+  ^\S+[>#]\s*$$ -> End
+  ^. -> Error "Unrecognized BGP neighbor row"
+
+Wrapped
+  ^\s+\d+\s+${AS}\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\S+\s+${StPfxrcd}\s*$$ -> Record Neighbors
+  ^. -> Error "Unrecognized wrapped BGP neighbor row"
+

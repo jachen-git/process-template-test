@@ -76,3 +76,20 @@ malformed rows rather than silently omit them.
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## BPA BGP summary analysis
+
+For `show bgp ipv4 unicast summary`, configure the BPA command's TextFSM
+processing with `templates\bpa_iosxr_show_bgp_ipv4_unicast_summary.textfsm`
+and attach `bpa_analyze_bgp_summary.py` as a Script rule. The case-sensitive
+parser fields are `Neighbor`, `AS`, and `StPfxrcd`. The template supports
+wrapped IPv6 neighbors and preserves the `!` policy marker.
+
+The pre-check passes if at least one neighbor has a positive received-prefix
+count. It fails if none do, including tables containing only Active, Idle,
+NoNeg, or zero counts (`0!` is zero). Empty or invalid parsed data also fails.
+The check publishes a JSON report in the execution log and pre-status field:
+`{"result": "Passed", "neighbors": [{"Neighbor": "...", "AS": "...",
+"StPfxrcd": "..."}]}`. BPA supplies `context` and `devpackage`; this script
+is not a standalone command-line program. Configure the parser to reject
+malformed rows rather than silently omit them.
