@@ -23,7 +23,7 @@ def parse(output):
 
 
 class BpaBgpSummaryTests(unittest.TestCase):
-    def run_analysis(self, rows):
+    def run_analysis(self, rows, legacy_string_check=False):
         provider = Mock()
         provider.get_fields_as_dict_list.return_value = rows
         provider.publish_status.return_value = {"published": True}
@@ -32,14 +32,25 @@ class BpaBgpSummaryTests(unittest.TestCase):
         module.CollectionType = types.SimpleNamespace(PRE="pre")
         package = types.ModuleType("devpackage")
         package.DataProvider = module
+        globals_ = {"context": {"test": "context"}}
+        if legacy_string_check:
+            # Model Python 2's str check rejecting Unicode in this Python 3 test.
+            globals_["str"] = bytes
         with patch.dict(sys.modules, {"devpackage": package, "devpackage.DataProvider": module}):
             script = runpy.run_path(
                 str(ROOT / "bpa_analyze_bgp_summary.py"),
-                init_globals={"context": {"test": "context"}},
+                init_globals=globals_,
             )
             self.assertEqual(script["main"](), {"published": True})
         provider.get_fields_as_dict_list.assert_called_once_with("pre", *FIELDS)
         return provider
+
+    def test_bpa_unicode_values_pass_legacy_string_check(self):
+        rows = [{"Neighbor": u"65.97.242.216", "AS": u"64812", "StPfxrcd": u"20764"}]
+        provider = self.run_analysis(rows, legacy_string_check=True)
+        provider.publish_pre_status.assert_called_once_with(True, "BGP analysis passed")
+        report = json.loads(provider.add_pre_status_field.call_args.args[2])
+        self.assertEqual(report, {"result": "Passed", "neighbors": rows})
 
     def test_template_and_passing_json(self):
         header, rows = parse(
