@@ -8,6 +8,8 @@ import devpackage.DataProvider as DeviceDataProvider
 dp = DeviceDataProvider.DeviceDataProvider(context)
 ctype = DeviceDataProvider.CollectionType
 FIELDS = ("Neighbor", "AS", "StPfxrcd")
+# BPA can return Python 2 unicode values rather than byte strings.
+STRING_TYPES = (type(""), type(u""))
 
 
 def main(*args):
@@ -26,7 +28,7 @@ def main(*args):
                 continue
             missing = [
                 field for field in FIELDS
-                if not isinstance(row.get(field), str) or not row[field].strip()
+                if not isinstance(row.get(field), STRING_TYPES) or not row[field].strip()
             ]
             if missing:
                 errors.append("Row {} has missing or invalid fields: {}".format(
