@@ -1,0 +1,7 @@
+Value Neighbor ([0-9]{1,3}(?:\.[0-9]{1,3}){3})
+Value AS (\d+)
+Value StPfxrcd (\d+!?|Active|Idle|\(NoNeg\)|NoNeg)
+
+Start
+  ^\s*${Neighbor}\s+\d+\s+${AS}\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\S+\s+${StPfxrcd}\s*$$ -> Record
+  ^\s*[0-9A-Fa-f:.]+(?:\s|$$) -> Error "Invalid or unsupported VPNv4 BGP neighbor row"
