@@ -95,6 +95,24 @@ is not a standalone command-line program. Configure the parser to reject
 malformed rows rather than silently omit them. The script accepts both Python 2
 Unicode and byte strings, and Python 3 text strings.
 
+### BPA IPv4 BGP summary with configurable threshold
+
+Upload `test_bpa_analyze_bgp_summary_v2.py` as a separate script. In the
+`show bgp ipv4 unicast summary` Script rule, select the existing
+`templates\bpa_iosxr_show_bgp_ipv4_unicast_summary.textfsm` template and the
+new script. BPA should show its `minimumRoutes` input based on the `#ARGS:`
+annotation; enter a non-negative whole number. The BPA 5.0 Process Template
+Application guide describes selecting a script and filling its displayed
+inputs (page 9); the local BPA Developer Guide 5.1 describes `#ARGS:` and the
+`context["INPUTS"]` JSON format (page 32).
+
+The check passes if **any neighbor receives strictly more than** that value.
+For example, `minimumRoutes` of `10` fails for 10 prefixes but passes for 11.
+Non-established states do not qualify; empty or invalid inputs or parsed
+rows fail explicitly. The report includes the threshold and parsed neighbors.
+The existing IPv4 script and template are unchanged. BPA execution of the
+new script must be validated in the target environment.
+
 ## BPA VPNv4 BGP summary analysis
 
 For `show bgp vpnv4 unicast summary`, use the separate TextFSM template
